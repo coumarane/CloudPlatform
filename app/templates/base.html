@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en" class="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{{ config.get('APP_NAME', 'CloudPlatform') }}</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" />
+    <script>
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: { primary: "#359EFF", "background-light": "#f5f7f8", "background-dark": "#0f1923" },
+            fontFamily: { display: "Inter" },
+            borderRadius: { DEFAULT: "0.25rem", lg: "0.5rem", xl: "0.75rem", full: "9999px" },
+          },
+        },
+      };
+    </script>
+    <style>
+      .material-symbols-outlined { font-variation-settings: "FILL" 0, "wght" 400, "GRAD" 0, "opsz" 24; }
+      .material-symbols-outlined.fill { font-variation-settings: "FILL" 1, "wght" 400, "GRAD" 0, "opsz" 24; }
+    </style>
+  </head>
+  <body class="bg-background-light dark:bg-background-dark font-display text-gray-800 dark:text-gray-200">
+    <div class="relative flex min-h-screen w-full flex-col">
+      <div class="flex h-full grow">
+        <!-- SideNavBar -->
+        <div class="fixed top-0 left-0 flex h-full min-h-screen w-64 flex-col border-r border-gray-200 dark:border-gray-800 bg-white dark:bg-background-dark z-20">
+          <div class="flex h-full flex-col justify-between p-4">
+            <div class="flex flex-col gap-4">
+              <div class="flex gap-3 items-center px-3 py-2">
+                <div class="bg-center bg-no-repeat aspect-square bg-cover rounded-lg size-10" style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuB3FYjUXuJy8YHob6kBGhxg0-is_fksSgFzXkOot9FtPSlZJwWuqiT39ov0ZhC-Gl9MTHFLNWv69NN0UP5EieY5Ahu-Gc-mhIqoAF9ORyFR20VHlYBb-GO5zsnm8ujLFLEke2CJ-IBXittO-e7Ccn1mXHIgNygOMcbmXuXGytahx7xgXxmfaMGKRmAwSCx0DM6p_dshBBu1gJWiDhBtyi4TVuPsmH7y1qL_lmeeXpurWpDRBpe3TuWwc16SL3bmzbMZL2Rr8MBeK8w");'></div>
+                <div class="flex flex-col">
+                  <h1 class="text-gray-900 dark:text-white text-base font-medium leading-normal">{{ config.get('APP_NAME', 'IDP Platform') }}</h1>
+                  <p class="text-gray-500 dark:text-gray-400 text-sm font-normal leading-normal">Multi-Cloud</p>
+                </div>
+              </div>
+              <div class="flex flex-col gap-1 mt-4">
+                <a class="flex items-center gap-3 px-3 py-2 rounded-lg {% if active_page == 'dashboard' %}bg-primary/10 text-primary dark:bg-primary/20{% else %}text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-white/10{% endif %}" href="{{ url_for('web.index') }}">
+                  <span class="material-symbols-outlined {% if active_page == 'dashboard' %}fill text-primary{% endif %}">dashboard</span>
+                  <p class="text-sm font-medium leading-normal">Dashboard</p>
+                </a>
+                <a class="flex items-center gap-3 px-3 py-2 rounded-lg {% if active_page == 'environments' %}bg-primary/10 text-primary dark:bg-primary/20{% else %}text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-white/10{% endif %}" href="{{ url_for('web.environments') }}">
+                  <span class="material-symbols-outlined">stacks</span>
+                  <p class="text-sm font-medium leading-normal">Environments</p>
+                </a>
+                <a class="flex items-center gap-3 px-3 py-2 rounded-lg {% if active_page == 'connectors' %}bg-primary/10 text-primary dark:bg-primary/20{% else %}text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-white/10{% endif %}" href="{{ url_for('web.connectors') }}">
+                  <span class="material-symbols-outlined">power</span>
+                  <p class="text-sm font-medium leading-normal">Connectors</p>
+                </a>
+                <a class="flex items-center gap-3 px-3 py-2 rounded-lg text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-white/10" href="#">
+                  <span class="material-symbols-outlined">account_tree</span>
+                  <p class="text-sm font-medium leading-normal">Workflows</p>
+                </a>
+                <a class="flex items-center gap-3 px-3 py-2 rounded-lg text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-white/10" href="#">
+                  <span class="material-symbols-outlined">directions_run</span>
+                  <p class="text-sm font-medium leading-normal">Workflow Runs</p>
+                </a>
+                <a class="flex items-center gap-3 px-3 py-2 rounded-lg text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-white/10" href="#">
+                  <span class="material-symbols-outlined">key</span>
+                  <p class="text-sm font-medium leading-normal">Secrets</p>
+                </a>
+                <a class="flex items-center gap-3 px-3 py-2 rounded-lg text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-white/10" href="#">
+                  <span class="material-symbols-outlined">history</span>
+                  <p class="text-sm font-medium leading-normal">Audit Logs</p>
+                </a>
+              </div>
+            </div>
+            <div class="flex flex-col gap-1">
+              <a class="flex items-center gap-3 px-3 py-2 rounded-lg text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-white/10" href="#">
+                <span class="material-symbols-outlined">settings</span>
+                <p class="text-sm font-medium leading-normal">Settings</p>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Main Content -->
+        <main class="flex-1 pl-64 bg-background-light dark:bg-background-dark">
+          <!-- TopNavBar -->
+          <header class="sticky top-0 z-10 flex items-center justify-between whitespace-nowrap border-b border-gray-200 dark:border-gray-800 px-10 py-3 bg-background-light/80 dark:bg-background-dark/80 backdrop-blur-sm">
+            <div class="flex-1"></div>
+            <div class="flex flex-1 justify-end items-center gap-4">
+              <label class="relative flex flex-col w-full max-w-sm">
+                <div class="flex w-full flex-1 items-stretch rounded-lg h-10">
+                  <div class="text-gray-500 dark:text-gray-400 flex bg-white dark:bg-gray-800/50 items-center justify-center pl-4 rounded-l-lg border-y border-l border-gray-200 dark:border-gray-700">
+                    <span class="material-symbols-outlined text-lg">search</span>
+                  </div>
+                  <input class="form-input flex w-full min-w-0 flex-1 resize-none overflow-hidden rounded-r-lg text-gray-900 dark:text-white focus:outline-0 focus:ring-2 focus:ring-primary/50 border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800/50 h-full placeholder:text-gray-500 dark:placeholder:text-gray-400 px-4 text-sm font-normal leading-normal" placeholder="Search projects, workflows..." />
+                </div>
+              </label>
+              <div class="flex gap-2">
+                <button class="flex cursor-pointer items-center justify-center rounded-lg h-10 w-10 bg-white dark:bg-gray-800/50 text-gray-700 dark:text-gray-300 border border-gray-200 dark:border-gray-700 hover:bg-gray-100 dark:hover:bg-white/10">
+                  <span class="material-symbols-outlined text-xl">notifications</span>
+                </button>
+                <button class="flex cursor-pointer items-center justify-center rounded-lg h-10 w-10 bg-white dark:bg-gray-800/50 text-gray-700 dark:text-gray-300 border border-gray-200 dark:border-gray-700 hover:bg-gray-100 dark:hover:bg-white/10">
+                  <span class="material-symbols-outlined text-xl">help</span>
+                </button>
+              </div>
+              <div class="relative" id="user-menu-wrapper">
+                <button id="user-menu-button" type="button" class="bg-center bg-no-repeat aspect-square bg-cover rounded-full size-10 border border-gray-200 dark:border-gray-700"
+                  style='background-image: url("{{ current_user.avatar or "https://lh3.googleusercontent.com/aida-public/AB6AXuBM5EW9kd3aExswlfdjZaVxsOpWPqT3JJkD-ZPSvDg4TReIfawnLWDaIpQupnzzsLnjonTtVzIIH_7Q_VhdhlzvBelvxlOyaJNVEmAQg-ISjVP97KQdXPxnqYa2_4wHdSBYqzTTwNTfFn1qaCRFmPjEP5YMjnbcwr5cn83dQCpHGIAeLT1_CXtnhcq-8_cAKWAyxDfRuowyIeAQBsCqRYHCRtBil0gggto0KKweCUTk5-5ABCoJxwQP2xeM7UhHre_wxJ3QXsaajIk" }}");'></button>
+                <div id="user-menu" class="hidden absolute right-0 mt-2 w-72 rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 shadow-2xl z-30 overflow-hidden">
+                  <div class="p-4 flex items-center gap-3">
+                    <div class="bg-center bg-no-repeat bg-cover rounded-full size-12 border border-gray-200 dark:border-gray-700"
+                      style='background-image: url("{{ current_user.avatar or "https://lh3.googleusercontent.com/aida-public/AB6AXuBM5EW9kd3aExswlfdjZaVxsOpWPqT3JJkD-ZPSvDg4TReIfawnLWDaIpQupnzzsLnjonTtVzIIH_7Q_VhdhlzvBelvxlOyaJNVEmAQg-ISjVP97KQdXPxnqYa2_4wHdSBYqzTTwNTfFn1qaCRFmPjEP5YMjnbcwr5cn83dQCpHGIAeLT1_CXtnhcq-8_cAKWAyxDfRuowyIeAQBsCqRYHCRtBil0gggto0KKweCUTk5-5ABCoJxwQP2xeM7UhHre_wxJ3QXsaajIk" }}");'></div>
+                    <div class="flex-1 min-w-0">
+                      <p class="text-gray-900 dark:text-white font-semibold truncate">{{ current_user.name or current_user.email }}</p>
+                      <p class="text-sm text-gray-500 dark:text-gray-400 truncate">{{ current_user.email }}</p>
+                    </div>
+                  </div>
+                  <div class="border-t border-gray-200 dark:border-gray-800"></div>
+                  <div class="py-1">
+                    <a href="#" class="flex items-center gap-2 px-4 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-white/5">
+                      <span class="material-symbols-outlined text-base">person</span> Profile
+                    </a>
+                    <a href="#" class="flex items-center gap-2 px-4 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-white/5">
+                      <span class="material-symbols-outlined text-base">settings</span> Settings
+                    </a>
+                  </div>
+                  <div class="border-t border-gray-200 dark:border-gray-800"></div>
+                  <a href="{{ url_for('auth.logout') }}" class="flex items-center gap-2 px-4 py-3 text-sm font-semibold text-gray-800 dark:text-gray-100 hover:bg-gray-50 dark:hover:bg-white/5">
+                    <span class="material-symbols-outlined text-base">logout</span> Sign out
+                  </a>
+                </div>
+              </div>
+            </div>
+          </header>
+          <div class="p-10">
+            {% block content %}{% endblock %}
+          </div>
+        </main>
+      </div>
+    </div>
+      <script src="{{ url_for('static', filename='js/user_menu.js') }}"></script>
+  </body>
+</html>

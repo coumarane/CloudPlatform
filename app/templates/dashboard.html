@@ -1,0 +1,110 @@
+{% extends 'base.html' %}
+{% block content %}
+  <div class="flex flex-wrap items-center justify-between gap-4 mb-8">
+    <h1 class="text-gray-900 dark:text-white text-3xl font-bold leading-tight">Welcome back!</h1>
+    <div class="flex flex-1 gap-3 flex-wrap justify-start sm:justify-end">
+      <a href="/connectors" class="flex min-w-[84px] max-w-[480px] cursor-pointer items-center justify-center overflow-hidden rounded-lg h-10 px-4 bg-primary text-white text-sm font-bold leading-normal tracking-[0.015em] gap-2 shadow-sm hover:bg-primary/90">
+        <span class="material-symbols-outlined text-lg">add</span>
+        <span class="truncate">Create Connector</span>
+      </a>
+      <a href="#" class="flex min-w-[84px] max-w-[480px] cursor-pointer items-center justify-center overflow-hidden rounded-lg h-10 px-4 bg-white dark:bg-gray-800 text-gray-800 dark:text-gray-200 text-sm font-bold leading-normal tracking-[0.015em] border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-white/5 gap-2">
+        <span class="material-symbols-outlined text-lg">add</span>
+        <span class="truncate">Create Workflow</span>
+      </a>
+      <a href="#" class="flex min-w-[84px] max-w-[480px] cursor-pointer items-center justify-center overflow-hidden rounded-lg h-10 px-4 bg-white dark:bg-gray-800 text-gray-800 dark:text-gray-200 text-sm font-bold leading-normal tracking-[0.015em] border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-white/5 gap-2">
+        <span class="truncate">🚀 Trigger Deployment</span>
+      </a>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+    <div class="flex flex-col gap-2 rounded-xl p-6 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800">
+      <p class="text-gray-600 dark:text-gray-400 text-sm font-medium leading-normal">Active Environments</p>
+      <p class="text-gray-900 dark:text-white text-3xl font-bold leading-tight">{{ environments|length }}</p>
+    </div>
+    <div class="flex flex-col gap-2 rounded-xl p-6 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800">
+      <p class="text-gray-600 dark:text-gray-400 text-sm font-medium leading-normal">AWS Connectors</p>
+      <p class="text-gray-900 dark:text-white text-3xl font-bold leading-tight">{{ aws_connectors or 0 }}</p>
+    </div>
+    <div class="flex flex-col gap-2 rounded-xl p-6 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800">
+      <p class="text-gray-600 dark:text-gray-400 text-sm font-medium leading-normal">Azure Connectors</p>
+      <p class="text-gray-900 dark:text-white text-3xl font-bold leading-tight">{{ azure_connectors or 0 }}</p>
+    </div>
+    <div class="flex flex-col gap-2 rounded-xl p-6 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800">
+      <p class="text-gray-600 dark:text-gray-400 text-sm font-medium leading-normal">Total Deployments</p>
+      <p class="text-gray-900 dark:text-white text-3xl font-bold leading-tight">{{ total_runs or 0 }}</p>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
+    <div class="xl:col-span-2 flex flex-col gap-4 rounded-xl p-6 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800">
+      <div class="flex justify-between items-center">
+        <h3 class="text-gray-800 dark:text-white text-lg font-semibold">Recent Workflow Runs</h3>
+        <a class="text-primary text-sm font-medium hover:underline" href="#">View All</a>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-sm">
+          <thead class="text-xs text-gray-500 dark:text-gray-400 uppercase bg-gray-50 dark:bg-white/5">
+            <tr>
+              <th class="px-4 py-3 font-medium" scope="col">Status</th>
+              <th class="px-4 py-3 font-medium" scope="col">Workflow</th>
+              <th class="px-4 py-3 font-medium" scope="col">Triggered by</th>
+              <th class="px-4 py-3 font-medium" scope="col">Environment</th>
+              <th class="px-4 py-3 font-medium" scope="col">Duration</th>
+              <th class="px-4 py-3 font-medium text-right" scope="col">Started</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for run in recent_runs %}
+              {% set status_color = 'bg-gray-400' %}
+              {% if run.status == 'Success' %}{% set status_color = 'bg-green-500' %}
+              {% elif run.status == 'Running' %}{% set status_color = 'bg-blue-500' %}
+              {% elif run.status == 'Failed' %}{% set status_color = 'bg-red-500' %}
+              {% endif %}
+              <tr class="border-b dark:border-gray-800 hover:bg-gray-50 dark:hover:bg-white/5">
+                <td class="px-4 py-4">
+                  <div class="flex items-center gap-2">
+                    <div class="size-2.5 rounded-full {{ status_color }} {% if run.status == 'Running' %}animate-pulse{% endif %}"></div>
+                    <span class="font-medium text-gray-800 dark:text-gray-200">{{ run.status or 'Unknown' }}</span>
+                  </div>
+                </td>
+                <td class="px-4 py-4 font-medium text-gray-800 dark:text-gray-200">{{ run.workflow_id }}</td>
+                <td class="px-4 py-4">{{ run.triggered_by or '—' }}</td>
+                <td class="px-4 py-4">
+                  <span class="bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300 text-xs font-medium px-2 py-0.5 rounded-full">{{ run.environment or 'n/a' }}</span>
+                </td>
+                <td class="px-4 py-4">{{ run.duration or '—' }}</td>
+                <td class="px-4 py-4 text-right">{{ run.started_at or '' }}</td>
+              </tr>
+            {% else %}
+              <tr><td colspan="6" class="px-4 py-4 text-gray-500 dark:text-gray-400">No runs yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="flex flex-col gap-4 rounded-xl p-6 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800">
+      <h3 class="text-gray-800 dark:text-white text-lg font-semibold">Environment Status</h3>
+      <div class="flex flex-col gap-4">
+        {% for env in environments %}
+          {% set pill_color = 'bg-gray-400' %}
+          {% set label = env.status or 'Unknown' %}
+          {% if env.status and env.status|lower == 'active' %}{% set pill_color = 'bg-green-500' %}{% elif env.status and env.status|lower == 'deploying' %}{% set pill_color = 'bg-blue-500' %}{% elif env.status and env.status|lower in ['failed','issues'] %}{% set pill_color = 'bg-red-500' %}{% endif %}
+          <div class="flex items-center justify-between p-4 rounded-lg bg-gray-50 dark:bg-white/5">
+            <div class="flex flex-col">
+              <p class="font-semibold text-gray-800 dark:text-white">{{ env.name }}</p>
+              <p class="text-sm text-gray-500 dark:text-gray-400">{{ env.description or '—' }}</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <div class="size-2.5 rounded-full {{ pill_color }} {% if env.status and env.status|lower == 'deploying' %}animate-pulse{% endif %}"></div>
+              <span class="text-sm font-medium text-gray-700 dark:text-gray-200">{{ label }}</span>
+            </div>
+          </div>
+        {% else %}
+          <p class="text-gray-500 dark:text-gray-400 text-sm">No environments.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+{% endblock %}

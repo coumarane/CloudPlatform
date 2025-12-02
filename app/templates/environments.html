@@ -1,0 +1,145 @@
+{% extends 'base.html' %}
+{% block content %}
+  <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+    <div>
+      <h2 class="text-2xl font-bold text-gray-900 dark:text-white">Environments</h2>
+      <p class="text-sm text-gray-500 dark:text-gray-400">Deployments and configuration</p>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
+    <div class="xl:col-span-1 flex flex-col gap-4 rounded-xl p-6 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800">
+      <h3 class="text-lg font-semibold text-gray-800 dark:text-white">Environments</h3>
+      <ul class="flex flex-col gap-3">
+        {% for env in environments %}
+          <li class="flex items-center justify-between p-4 rounded-lg bg-gray-50 dark:bg-white/5 border border-gray-200 dark:border-gray-800">
+            <div>
+              <p class="font-semibold text-gray-800 dark:text-white">{{ env.name }}</p>
+              <p class="text-sm text-gray-500 dark:text-gray-400">{{ env.status or 'Unknown' }} · v{{ env.version or '—' }}</p>
+            </div>
+            <a class="px-3 py-1 rounded-full text-xs font-semibold {% if selected_env and env.id == selected_env.id %}bg-primary/10 text-primary dark:bg-primary/20{% else %}bg-gray-200 text-gray-800 dark:bg-gray-700 dark:text-gray-200{% endif %}" href="/environments?env={{ env.id }}&tab={{ tab }}">View</a>
+          </li>
+        {% else %}
+          <li class="text-gray-500 dark:text-gray-400 text-sm">No environments defined.</li>
+        {% endfor %}
+      </ul>
+    </div>
+
+    <div class="xl:col-span-2 flex flex-col gap-4 rounded-xl p-6 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-semibold text-gray-800 dark:text-white">{{ selected_env.name if selected_env else 'Environment Details' }}</h3>
+          <p class="text-sm text-gray-500 dark:text-gray-400">{{ selected_env.description if selected_env else '' }}</p>
+        </div>
+      </div>
+
+      <div class="flex gap-2 mt-2">
+        <a class="px-3 py-2 rounded-lg text-sm font-medium {% if tab == 'history' %}bg-primary/10 text-primary dark:bg-primary/20{% else %}bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300{% endif %}" href="/environments?env={{ selected_env.id if selected_env else '' }}&tab=history">History</a>
+        <a class="px-3 py-2 rounded-lg text-sm font-medium {% if tab == 'config' %}bg-primary/10 text-primary dark:bg-primary/20{% else %}bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300{% endif %}" href="/environments?env={{ selected_env.id if selected_env else '' }}&tab=config">Config</a>
+      </div>
+
+      {% if tab == 'config' %}
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-2">
+          <div>
+            <h4 class="text-sm font-semibold text-gray-800 dark:text-white mb-2">Variables</h4>
+            <ul class="flex flex-col gap-3">
+              {% for var in environment_variables %}
+                <li class="flex items-center justify-between p-3 rounded-lg bg-gray-50 dark:bg-white/5 border border-gray-200 dark:border-gray-800">
+                  <div>{{ var.key }}</div>
+                  <div class="text-sm text-gray-500 dark:text-gray-400">{{ var.value }}</div>
+                </li>
+              {% else %}
+                <li class="text-gray-500 dark:text-gray-400 text-sm">No variables for this environment.</li>
+              {% endfor %}
+            </ul>
+          </div>
+
+          <div>
+            <h4 class="text-sm font-semibold text-gray-800 dark:text-white mb-2">Secrets</h4>
+            <ul class="flex flex-col gap-3">
+              {% for secret in secrets %}
+                <li class="flex items-center justify-between p-3 rounded-lg bg-gray-50 dark:bg-white/5 border border-gray-200 dark:border-gray-800">
+                  <div>{{ secret.name }}</div>
+                  <div class="text-sm text-gray-500 dark:text-gray-400">Updated {{ secret.updated_at or '' }}</div>
+                </li>
+              {% else %}
+                <li class="text-gray-500 dark:text-gray-400 text-sm">No secrets for this environment.</li>
+              {% endfor %}
+            </ul>
+          </div>
+        </div>
+      {% else %}
+        <div class="flex flex-col gap-4 mt-2">
+          <div>
+            <h4 class="text-sm font-semibold text-gray-800 dark:text-white mb-2">Run History</h4>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-sm">
+                <thead class="text-xs text-gray-500 dark:text-gray-400 uppercase bg-gray-50 dark:bg-white/5">
+                  <tr>
+                    <th class="px-4 py-3 font-medium">ID</th>
+                    <th class="px-4 py-3 font-medium">Status</th>
+                    <th class="px-4 py-3 font-medium">Workflow</th>
+                    <th class="px-4 py-3 font-medium text-right">Started</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for run in deployment_history %}
+                    {% set status_color = 'bg-gray-400' %}
+                    {% if run.status == 'Success' %}{% set status_color = 'bg-green-500' %}
+                    {% elif run.status == 'Running' %}{% set status_color = 'bg-blue-500' %}
+                    {% elif run.status == 'Failed' %}{% set status_color = 'bg-red-500' %}
+                    {% endif %}
+                    <tr class="border-b dark:border-gray-800 hover:bg-gray-50 dark:hover:bg-white/5">
+                      <td class="px-4 py-3">#{{ run.id }}</td>
+                      <td class="px-4 py-3">
+                        <div class="flex items-center gap-2">
+                          <div class="size-2.5 rounded-full {{ status_color }} {% if run.status == 'Running' %}animate-pulse{% endif %}"></div>
+                          <span class="text-sm">{{ run.status or 'Unknown' }}</span>
+                        </div>
+                      </td>
+                      <td class="px-4 py-3">{{ run.workflow_id }}</td>
+                      <td class="px-4 py-3 text-right text-sm text-gray-600 dark:text-gray-400">{{ run.started_at or '' }}</td>
+                    </tr>
+                  {% else %}
+                    <tr><td colspan="4" class="px-4 py-4 text-gray-500 dark:text-gray-400">No runs for this environment.</td></tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div>
+            <h4 class="text-sm font-semibold text-gray-800 dark:text-white mb-2">Run Counts</h4>
+            <ul class="flex flex-col gap-3">
+              {% for env_name, count in run_counts.items() %}
+                <li class="flex items-center justify-between p-3 rounded-lg bg-gray-50 dark:bg-white/5 border border-gray-200 dark:border-gray-800">
+                  <div>{{ env_name }}</div>
+                  <div class="px-2 py-1 text-xs rounded-full bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-200">{{ count }} runs</div>
+                </li>
+              {% else %}
+                <li class="text-gray-500 dark:text-gray-400 text-sm">No run data.</li>
+              {% endfor %}
+            </ul>
+          </div>
+
+          <div>
+            <h4 class="text-sm font-semibold text-gray-800 dark:text-white mb-2">Connected Workflows</h4>
+            <ul class="flex flex-col gap-3">
+              {% for wf, run in connected_workflows %}
+                <li class="flex items-center justify-between p-3 rounded-lg bg-gray-50 dark:bg-white/5 border border-gray-200 dark:border-gray-800">
+                  <div>
+                    <div class="font-medium">{{ wf.name }}</div>
+                    <div class="text-sm text-gray-500 dark:text-gray-400">Last run: {{ run.started_at or '' }}</div>
+                  </div>
+                  <div class="px-2 py-1 text-xs rounded-full bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-200">#{{ run.id }}</div>
+                </li>
+              {% else %}
+                <li class="text-gray-500 dark:text-gray-400 text-sm">No workflow runs for this environment.</li>
+              {% endfor %}
+            </ul>
+          </div>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+{% endblock %}

@@ -1,0 +1,28 @@
+{% extends 'base_auth.html' %}
+{% block content %}
+<div class="flex flex-col items-center justify-center">
+  <div class="w-full rounded-2xl bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 p-8 shadow-xl">
+    <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-2">Sign in</h2>
+    <p class="text-sm text-gray-500 dark:text-gray-400 mb-6">Enter your email and password to continue.</p>
+    {% if error %}
+      <div class="mb-4 rounded-lg border border-red-300 bg-red-50 text-red-700 text-sm px-3 py-2">
+        {{ error }}
+      </div>
+    {% endif %}
+    <form method="post" action="{{ url_for('auth.login') }}" class="space-y-4">
+      <div class="flex flex-col gap-2">
+        <label class="text-sm text-gray-600 dark:text-gray-400">Email</label>
+        <input name="email" type="email" required class="w-full h-11 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-white px-3" placeholder="you@example.com" />
+      </div>
+      <div class="flex flex-col gap-2">
+        <label class="text-sm text-gray-600 dark:text-gray-400">Password</label>
+        <input name="password" type="password" required class="w-full h-11 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-white px-3" placeholder="••••••••" />
+      </div>
+      <button type="submit" class="flex items-center justify-center gap-2 w-full h-11 rounded-lg bg-primary text-white font-semibold hover:bg-primary/90">
+        <span class="material-symbols-outlined text-lg">lock</span>
+        Sign in
+      </button>
+    </form>
+  </div>
+</div>
+{% endblock %}

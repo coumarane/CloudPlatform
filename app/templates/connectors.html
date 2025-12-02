@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+{% block content %}
+  <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+    <div>
+      <h2 class="text-2xl font-bold text-gray-900 dark:text-white">Connectors</h2>
+      <p class="text-sm text-gray-500 dark:text-gray-400">Manage cloud connections</p>
+    </div>
+    <a href="#connector-form" class="flex items-center gap-2 px-4 h-10 rounded-lg bg-primary text-white text-sm font-semibold hover:bg-primary/90">
+      <span class="material-symbols-outlined text-lg">add</span>
+      Create Connector
+    </a>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <div class="lg:col-span-1 flex flex-col gap-4 rounded-xl p-6 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800">
+      <h3 class="text-lg font-semibold text-gray-800 dark:text-white mb-2">Add Connector</h3>
+      <form id="connector-form" class="space-y-3">
+        <div class="flex flex-col gap-2">
+          <label class="text-sm text-gray-600 dark:text-gray-400">Name</label>
+          <input name="name" class="form-input w-full rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-white" placeholder="Name" required />
+        </div>
+        <div class="flex flex-col gap-2">
+          <label class="text-sm text-gray-600 dark:text-gray-400">Type</label>
+          <input name="type" class="form-input w-full rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-white" placeholder="Type (e.g., AWS, Azure)" required />
+        </div>
+        <div class="flex flex-col gap-2">
+          <label class="text-sm text-gray-600 dark:text-gray-400">Config (JSON)</label>
+          <textarea name="config" rows="4" class="form-textarea w-full rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-white" placeholder='{\"region\": \"us-east-1\"}'></textarea>
+        </div>
+        <button type="submit" class="w-full h-10 rounded-lg bg-primary text-white font-semibold hover:bg-primary/90">Create</button>
+      </form>
+    </div>
+
+    <div class="lg:col-span-2 flex flex-col gap-4 rounded-xl p-6 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-semibold text-gray-800 dark:text-white">Existing ({{ connectors|length }})</h3>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-sm">
+          <thead class="text-xs text-gray-500 dark:text-gray-400 uppercase bg-gray-50 dark:bg-white/5">
+            <tr>
+              <th class="px-4 py-3 font-medium">Name</th>
+              <th class="px-4 py-3 font-medium">Type</th>
+              <th class="px-4 py-3 font-medium">Status</th>
+              <th class="px-4 py-3 font-medium text-right">Created</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for c in connectors %}
+              {% set status_color = 'bg-gray-400' %}
+              {% if c.status == 'Active' %}{% set status_color = 'bg-green-500' %}{% endif %}
+              <tr class="border-b dark:border-gray-800 hover:bg-gray-50 dark:hover:bg-white/5">
+                <td class="px-4 py-3 font-medium text-gray-800 dark:text-gray-200">{{ c.name }}</td>
+                <td class="px-4 py-3">{{ c.type }}</td>
+                <td class="px-4 py-3">
+                  <div class="flex items-center gap-2">
+                    <div class="size-2.5 rounded-full {{ status_color }}"></div>
+                    <span class="text-sm">{{ c.status or 'Unknown' }}</span>
+                  </div>
+                </td>
+                <td class="px-4 py-3 text-right text-sm text-gray-600 dark:text-gray-400">{{ c.created_at or '' }}</td>
+              </tr>
+            {% else %}
+              <tr><td colspan="4" class="px-4 py-4 text-gray-500 dark:text-gray-400">No connectors yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script src="{{ url_for('static', filename='js/connectors.js') }}"></script>
+{% endblock %}

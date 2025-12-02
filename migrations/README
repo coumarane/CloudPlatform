@@ -1,0 +1,2 @@
+This directory contains Alembic database migration scripts.
+Generated via Flask-Migrate; migrations are ordered by revision id.
