@@ -4,6 +4,7 @@
 - Python 3.13+ and virtualenv
 - Postgres (defaults: host localhost, port 5434, db devops_platform, user devops_user, password devops_password)
 - Node (optional) if you want to rebuild Tailwind assets
+- Docker or Podman (optional) to run Postgres locally
 
 ## Setup
 1) Create/activate venv and install deps:
@@ -41,6 +42,45 @@ source venv/bin/activate
 python run.py
 ```
 App runs on http://localhost:5001. Login at `/auth/login` with seeded users.
+
+## Run Postgres locally (Docker/Podman)
+Using Docker Compose:
+```bash
+docker-compose up -d db
+```
+
+Using raw Docker:
+```bash
+docker run -d \
+  --name cloudplatform-db \
+  -e POSTGRES_USER=devops_user \
+  -e POSTGRES_PASSWORD=devops_password \
+  -e POSTGRES_DB=devops_platform \
+  -p 5434:5432 \
+  -v postgres_data:/var/lib/postgresql/data \
+  postgres:15
+```
+
+Using Podman (rootless):
+```bash
+podman run -d \
+  --name cloudplatform-db \
+  -e POSTGRES_USER=devops_user \
+  -e POSTGRES_PASSWORD=devops_password \
+  -e POSTGRES_DB=devops_platform \
+  -p 5434:5432 \
+  -v postgres_data:/var/lib/postgresql/data:Z \
+  docker.io/library/postgres:15
+```
+
+Stop/remove container:
+```bash
+docker stop cloudplatform-db && docker rm cloudplatform-db
+# or
+podman stop cloudplatform-db && podman rm cloudplatform-db
+```
+
+Ensure `DATABASE_URL` matches the exposed port (5434) and credentials.
 
 ## Frontend assets
 Tailwind is pulled from CDN for now. If you want to rebuild local CSS:
